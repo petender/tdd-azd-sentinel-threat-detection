@@ -1,0 +1,152 @@
+[
+  {
+    "Id": 1,
+    "CustomerId": 1,
+    "AccountNumber": "CHK-100001",
+    "AccountType": "Checking",
+    "Balance": 12500.75,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-01-15T09:30:00Z"
+  },
+  {
+    "Id": 2,
+    "CustomerId": 1,
+    "AccountNumber": "SAV-100002",
+    "AccountType": "Savings",
+    "Balance": 45000.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-01-15T09:30:00Z"
+  },
+  {
+    "Id": 3,
+    "CustomerId": 2,
+    "AccountNumber": "CHK-200001",
+    "AccountType": "Checking",
+    "Balance": 3200.5,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-02-20T14:15:00Z"
+  },
+  {
+    "Id": 4,
+    "CustomerId": 3,
+    "AccountNumber": "INV-300001",
+    "AccountType": "Investment",
+    "Balance": 125000.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-03-10T11:00:00Z"
+  },
+  {
+    "Id": 5,
+    "CustomerId": 3,
+    "AccountNumber": "SAV-300002",
+    "AccountType": "Savings",
+    "Balance": 8750.25,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-03-10T11:00:00Z"
+  },
+  {
+    "Id": 6,
+    "CustomerId": 4,
+    "AccountNumber": "CHK-400001",
+    "AccountType": "Checking",
+    "Balance": 15800.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-04-05T08:45:00Z"
+  },
+  {
+    "Id": 7,
+    "CustomerId": 5,
+    "AccountNumber": "SAV-500001",
+    "AccountType": "Savings",
+    "Balance": 2100.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-05-12T16:30:00Z"
+  },
+  {
+    "Id": 8,
+    "CustomerId": 6,
+    "AccountNumber": "INV-600001",
+    "AccountType": "Investment",
+    "Balance": 250000.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-06-01T10:00:00Z"
+  },
+  {
+    "Id": 9,
+    "CustomerId": 7,
+    "AccountNumber": "CHK-700001",
+    "AccountType": "Checking",
+    "Balance": 9450.3,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-07-18T13:20:00Z"
+  },
+  {
+    "Id": 10,
+    "CustomerId": 7,
+    "AccountNumber": "SAV-700002",
+    "AccountType": "Savings",
+    "Balance": 33000.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-07-18T13:20:00Z"
+  },
+  {
+    "Id": 11,
+    "CustomerId": 8,
+    "AccountNumber": "CHK-800001",
+    "AccountType": "Checking",
+    "Balance": 1875.6,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-08-22T09:10:00Z"
+  },
+  {
+    "Id": 12,
+    "CustomerId": 9,
+    "AccountNumber": "INV-900001",
+    "AccountType": "Investment",
+    "Balance": 87500.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-09-14T15:45:00Z"
+  },
+  {
+    "Id": 13,
+    "CustomerId": 9,
+    "AccountNumber": "CHK-900002",
+    "AccountType": "Checking",
+    "Balance": 6300.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-09-14T15:45:00Z"
+  },
+  {
+    "Id": 14,
+    "CustomerId": 10,
+    "AccountNumber": "CHK-100001B",
+    "AccountType": "Checking",
+    "Balance": 22100.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-10-30T07:30:00Z"
+  },
+  {
+    "Id": 15,
+    "CustomerId": 10,
+    "AccountNumber": "SAV-100002B",
+    "AccountType": "Savings",
+    "Balance": 55000.0,
+    "Currency": "USD",
+    "Status": "Active",
+    "OpenedAt": "2024-10-30T07:30:00Z"
+  }
+]

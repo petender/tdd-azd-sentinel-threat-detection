@@ -1,0 +1,82 @@
+[
+  {
+    "Id": 1,
+    "Name": "Elena Marchetti",
+    "Email": "elena.marchetti@contoso.com",
+    "Phone": "+1-555-0101",
+    "AccountTier": "Premium",
+    "CreatedAt": "2024-01-15T09:30:00Z"
+  },
+  {
+    "Id": 2,
+    "Name": "James Okonkwo",
+    "Email": "james.okonkwo@fabrikam.com",
+    "Phone": "+1-555-0102",
+    "AccountTier": "Standard",
+    "CreatedAt": "2024-02-20T14:15:00Z"
+  },
+  {
+    "Id": 3,
+    "Name": "Sofia Chen",
+    "Email": "sofia.chen@northwind.com",
+    "Phone": "+1-555-0103",
+    "AccountTier": "Premium",
+    "CreatedAt": "2024-03-10T11:00:00Z"
+  },
+  {
+    "Id": 4,
+    "Name": "Raj Patel",
+    "Email": "raj.patel@adventure-works.com",
+    "Phone": "+1-555-0104",
+    "AccountTier": "Business",
+    "CreatedAt": "2024-04-05T08:45:00Z"
+  },
+  {
+    "Id": 5,
+    "Name": "Maria Gonzalez",
+    "Email": "maria.gonzalez@contoso.com",
+    "Phone": "+1-555-0105",
+    "AccountTier": "Standard",
+    "CreatedAt": "2024-05-12T16:30:00Z"
+  },
+  {
+    "Id": 6,
+    "Name": "David Kim",
+    "Email": "david.kim@fabrikam.com",
+    "Phone": "+1-555-0106",
+    "AccountTier": "Premium",
+    "CreatedAt": "2024-06-01T10:00:00Z"
+  },
+  {
+    "Id": 7,
+    "Name": "Aisha Johnson",
+    "Email": "aisha.johnson@northwind.com",
+    "Phone": "+1-555-0107",
+    "AccountTier": "Business",
+    "CreatedAt": "2024-07-18T13:20:00Z"
+  },
+  {
+    "Id": 8,
+    "Name": "Thomas Mueller",
+    "Email": "thomas.mueller@adventure-works.com",
+    "Phone": "+1-555-0108",
+    "AccountTier": "Standard",
+    "CreatedAt": "2024-08-22T09:10:00Z"
+  },
+  {
+    "Id": 9,
+    "Name": "Yuki Tanaka",
+    "Email": "yuki.tanaka@contoso.com",
+    "Phone": "+1-555-0109",
+    "AccountTier": "Premium",
+    "CreatedAt": "2024-09-14T15:45:00Z"
+  },
+  {
+    "Id": 10,
+    "Name": "Carlos Rivera",
+    "Email": "carlos.rivera@fabrikam.com",
+    "Phone": "+1-555-0110",
+    "AccountTier": "Business",
+    "CreatedAt": "2024-10-30T07:30:00Z"
+  }
+]

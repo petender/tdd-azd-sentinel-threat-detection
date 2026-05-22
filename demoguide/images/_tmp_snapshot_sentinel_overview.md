@@ -1,0 +1,248 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - button "Skip to main content"
+    - banner "Microsoft Azure" [ref=e3]:
+      - button "Show Microsoft Cloud menu" [ref=e5] [cursor=pointer]:
+        - img [ref=e7]
+      - button "Show portal menu" [ref=e9] [cursor=pointer]:
+        - img [ref=e10]
+      - heading "Microsoft Azure" [level=1] [ref=e12]:
+        - link "Microsoft Azure" [ref=e13] [cursor=pointer]:
+          - /url: "#home"
+      - search [ref=e14]:
+        - generic [ref=e15]:
+          - img [ref=e17]
+          - textbox "Search resources, services, and docs (G+/)" [ref=e20]
+      - button "Copilot" [ref=e21] [cursor=pointer]:
+        - img [ref=e23]
+        - generic [ref=e25]: Copilot
+      - generic [ref=e26]:
+        - button "Cloud Shell" [ref=e27] [cursor=pointer]:
+          - img [ref=e28]
+        - button "Notifications" [ref=e31] [cursor=pointer]:
+          - img [ref=e32]
+        - button "Settings" [ref=e34] [cursor=pointer]:
+          - img [ref=e35]
+        - button "Support + Troubleshooting" [ref=e38] [cursor=pointer]:
+          - img [ref=e39]
+        - button "Feedback" [ref=e41] [cursor=pointer]:
+          - img [ref=e42]
+      - button "Account menu Currently signed in as admin@MngEnvMCAP142726.onmicrosoft.com, under Contoso (MngEnvMCAP142726.onmicrosoft.com) tenant" [ref=e45] [cursor=pointer]:
+        - 'generic "Name: System Administrator Email: admin@MngEnvMCAP142726.onmicrosoft.com Directory: Contoso (1c5e3b03-f225-4622-b785-b538b19db4af) Domain: MngEnvMCAP142726.onmicrosoft.com Your sign in used multifactor authentication." [ref=e46]':
+          - generic [ref=e47]:
+            - generic [ref=e48]: admin@MngEnvMCAP142726.onmicrosoft.com
+            - generic [ref=e49]: Contoso (MngEnvMCAP142726.onmicrosoft.com)
+          - img [ref=e52]
+    - main [ref=e57]:
+      - generic [ref=e58]:
+        - navigation "Breadcrumb" [ref=e62]:
+          - navigation "Breadcrumb" [ref=e65]:
+            - list [ref=e66]:
+              - listitem [ref=e67] [cursor=pointer]:
+                - link "Home" [ref=e68]:
+                  - /url: "#home"
+        - generic [ref=e70]:
+          - 'region "Microsoft Sentinel | Overview Selected workspace: ''log-sentinel-threat-det-demo''" [ref=e316]':
+            - 'generic "Microsoft Sentinel | Overview Selected workspace: ''log-sentinel-threat-det-demo''" [ref=e319]':
+              - generic [ref=e320]:
+                - img [ref=e322]
+                - generic [ref=e324]:
+                  - generic [ref=e325]:
+                    - heading "Microsoft Sentinel | Overview" [level=2] [ref=e326]
+                    - generic [ref=e327]:
+                      - button "More content actions" [ref=e329] [cursor=pointer]:
+                        - img [ref=e332]
+                      - button "Close content 'Microsoft Sentinel | Overview'" [ref=e335] [cursor=pointer]:
+                        - img [ref=e338]
+                  - generic [ref=e341]: "Selected workspace: 'log-sentinel-threat-det-demo'"
+            - generic [ref=e345]:
+              - generic [ref=e352]:
+                - generic [ref=e353]:
+                  - generic [ref=e354]:
+                    - img [ref=e356]
+                    - generic "Search box" [ref=e358]:
+                      - searchbox "Search box" [active] [ref=e363]
+                  - button "Expand all headers" [ref=e364]:
+                    - img [ref=e365]
+                - list [ref=e369]:
+                  - listitem "General" [ref=e370]:
+                    - button "Toggle General" [ref=e371] [cursor=pointer]:
+                      - img [ref=e373]
+                      - generic [ref=e375]: General
+                  - listitem "Threat management" [ref=e376]:
+                    - button "Toggle Threat management" [ref=e377] [cursor=pointer]:
+                      - img [ref=e379]
+                      - generic [ref=e381]: Threat management
+                  - listitem "Content management" [ref=e382]:
+                    - button "Toggle Content management" [ref=e383] [cursor=pointer]:
+                      - img [ref=e385]
+                      - generic [ref=e387]: Content management
+                  - listitem "Configuration" [ref=e388]:
+                    - button "Toggle Configuration" [ref=e389] [cursor=pointer]:
+                      - img [ref=e391]
+                      - generic [ref=e393]: Configuration
+                - generic [ref=e394]: Add or remove favorites by pressing Ctrl+Shift+F
+              - button "Hide the menu for Microsoft Sentinel" [expanded] [ref=e395] [cursor=pointer]:
+                - img [ref=e396]
+          - iframe [ref=e408]:
+            - generic [ref=f3e4]:
+              - menubar [ref=f3e11]:
+                - menuitem "Refresh" [ref=f3e12] [cursor=pointer]:
+                  - generic [ref=f3e13]:
+                    - generic [ref=f3e14]: 
+                    - generic [ref=f3e16]: Refresh
+              - generic [ref=f3e19]:
+                - generic [ref=f3e20]:
+                  - generic:
+                    - img "Banner background"
+                  - generic [ref=f3e21]:
+                    - generic [ref=f3e22]: Get your SIEM and XDR in one place
+                    - generic [ref=f3e23]: Onboard your workspace to the Defender portal to gain the advantage of a unified SecOps platform with embedded Security Copilot.
+                    - button "Learn more" [ref=f3e25] [cursor=pointer]:
+                      - generic [ref=f3e28]: Learn more
+                - region [ref=f3e30]:
+                  - generic [ref=f3e31]:
+                    - generic [ref=f3e33]: 
+                    - status [ref=f3e34]:
+                      - generic "You are currently viewing the new overview experience; you can always switch back to old one" [ref=f3e35]
+                    - generic [ref=f3e38]:
+                      - switch "New overview" [checked] [ref=f3e39] [cursor=pointer]
+                      - generic [ref=f3e41]: New overview
+                    - button "Close the banner of changing Overview experience" [ref=f3e43] [cursor=pointer]:
+                      - generic [ref=f3e45]: 
+                - generic [ref=f3e46]:
+                  - generic [ref=f3e51]:
+                    - heading "Incidents (0)" [level=3] [ref=f3e52]
+                    - generic [ref=f3e53]:
+                      - generic [ref=f3e54]: Last 24 hours
+                      - img "Last calculated at Invalid Date." [ref=f3e55]: 
+                  - generic [ref=f3e59]:
+                    - generic [ref=f3e63]:
+                      - heading "Automation" [level=3] [ref=f3e64]
+                      - generic [ref=f3e65]:
+                        - generic [ref=f3e66]: Last 24 hours
+                        - img "Last calculated at 3/9/2026, 4:17:02 PM." [ref=f3e67]: 
+                    - generic [ref=f3e70]:
+                      - generic [ref=f3e73]: No automation rules found
+                      - generic [ref=f3e74]: Add automation rules to centrally manage automation of incident handling and response
+                      - button "Automation" [ref=f3e75] [cursor=pointer]:
+                        - generic [ref=f3e78]: Automation
+                  - generic [ref=f3e83]:
+                    - heading "Data" [level=3] [ref=f3e84]
+                    - generic [ref=f3e85]:
+                      - generic [ref=f3e86]: Last 24 hours
+                      - img "Last calculated at Invalid Date. Recalculated every 60 minutes" [ref=f3e87]: 
+                  - generic [ref=f3e91]:
+                    - generic [ref=f3e95]:
+                      - heading "Analytics" [level=3] [ref=f3e96]
+                      - generic [ref=f3e97]:
+                        - generic [ref=f3e98]: Current status
+                        - img "Last calculated at 3/9/2026, 4:17:02 PM." [ref=f3e99]: 
+                    - generic [ref=f3e101]:
+                      - generic [ref=f3e102]:
+                        - img "Analytics rules pie chart" [ref=f3e104]:
+                          - generic [ref=f3e105]:
+                            - region [ref=f3e108]:
+                              - img [ref=f3e109]:
+                                - generic [ref=f3e110]: "6"
+                                - generic [ref=f3e111]: Analytics rules
+                                - img [ref=f3e114]
+                            - generic [ref=f3e115]:
+                              - generic [ref=f3e118]:
+                                - generic [ref=f3e119]: "0"
+                                - text: Disabled
+                              - generic [ref=f3e122]:
+                                - generic [ref=f3e123]: "0"
+                                - text: Auto disabled
+                              - generic [ref=f3e126]:
+                                - generic [ref=f3e127]: "6"
+                                - text: Enabled
+                        - generic [ref=f3e131]:
+                          - generic [ref=f3e132]: Improve your coverage
+                          - generic [ref=f3e133]:
+                            - text: To manage and improve your analytics rule coverage,
+                            - button "MITRE view >" [ref=f3e134] [cursor=pointer]
+                      - button "Manage analytics rules >" [ref=f3e135] [cursor=pointer]
+  - generic:
+    - generic:
+      - generic: Content closed.
+    - generic:
+      - generic: Content is loading.
+      - generic: Content is ready.
+      - generic: Content is ready.
+  - img [ref=e249]
+  - img [ref=e250]
+  - img [ref=e251]
+  - img [ref=e252]
+  - img [ref=e253]
+  - img [ref=e254]
+  - img [ref=e255]
+  - img [ref=e256]
+  - img [ref=e257]
+  - img [ref=e258]
+  - img [ref=e259]
+  - img [ref=e260]
+  - img [ref=e261]
+  - img [ref=e262]
+  - img [ref=e263]
+  - img [ref=e264]
+  - img [ref=e265]
+  - img [ref=e266]
+  - img [ref=e267]
+  - img [ref=e268]
+  - img [ref=e269]
+  - img [ref=e270]
+  - img [ref=e271]
+  - img [ref=e272]
+  - img [ref=e273]
+  - img [ref=e274]
+  - img [ref=e275]
+  - img [ref=e276]
+  - img [ref=e277]
+  - img [ref=e278]
+  - img [ref=e279]
+  - img [ref=e280]
+  - img [ref=e281]
+  - img [ref=e282]
+  - img [ref=e283]
+  - img [ref=e284]
+  - img [ref=e285]
+  - img [ref=e286]
+  - img [ref=e287]
+  - img [ref=e288]
+  - img [ref=e289]
+  - img [ref=e290]
+  - img [ref=e291]
+  - img [ref=e292]
+  - img [ref=e293]
+  - img [ref=e294]
+  - img [ref=e295]
+  - img [ref=e296]
+  - img [ref=e297]
+  - img [ref=e298]
+  - img [ref=e299]
+  - img [ref=e300]
+  - img [ref=e301]
+  - img [ref=e302]
+  - img [ref=e409]
+  - img [ref=e410]
+  - img [ref=e411]
+  - img [ref=e412]
+  - img [ref=e413]
+  - img [ref=e414]
+  - img [ref=e415]
+  - img [ref=e416]
+  - img [ref=e417]
+  - img [ref=e418]
+  - img [ref=e419]
+  - img [ref=e420]
+  - img [ref=e421]
+  - img [ref=e422]
+  - img [ref=e423]
+  - img [ref=e424]
+  - img [ref=e425]
+  - img [ref=e426]
+  - img [ref=e427]
+  - img [ref=e428]
+  - img [ref=e429]
+  - img [ref=e430]

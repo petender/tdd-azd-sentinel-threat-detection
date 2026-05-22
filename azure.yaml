@@ -1,0 +1,11 @@
+name: tdd-azd-sentinel-threat-detection
+metadata:
+  template: tddazd-sentinel-threat-detection@1.0.0
+infra:
+  provider: bicep
+  path: ./infra
+services:
+  web:
+    project: ./src/SentinelThreatDetection.Web
+    host: appservice
+    language: csharp
