@@ -55,7 +55,7 @@ resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existin
 }
 
 // Explicit Sentinel onboarding — ensures backend is fully initialized before analytics rules
-resource sentinelOnboarding 'Microsoft.SecurityInsights/onboardingStates@2024-03-01' = {
+resource sentinelOnboarding 'Microsoft.SecurityInsights/onboardingStates@2025-09-01' = {
   name: 'default'
   scope: workspace
   dependsOn: [sentinelSolution]
@@ -67,7 +67,7 @@ resource sentinelOnboarding 'Microsoft.SecurityInsights/onboardingStates@2024-03
 // ============================================================================
 
 // Rule 1: Brute Force RDP Attempts
-resource bruteForceRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+resource bruteForceRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   name: guid('bruteForceRDP', logAnalyticsName)
   scope: workspace
   kind: 'Scheduled'
@@ -108,7 +108,7 @@ SecurityEvent
 }
 
 // Rule 2: Anomalous Sign-In Location
-resource anomalousSignInRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+resource anomalousSignInRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   name: guid('anomalousSignIn', logAnalyticsName)
   scope: workspace
   kind: 'Scheduled'
@@ -149,7 +149,7 @@ SigninLogs
 }
 
 // Rule 3: Impossible Travel Detection
-resource impossibleTravelRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+resource impossibleTravelRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   name: guid('impossibleTravel', logAnalyticsName)
   scope: workspace
   kind: 'Scheduled'
@@ -197,7 +197,7 @@ SigninLogs
 }
 
 // Rule 4: Multiple MFA Failures
-resource mfaFailuresRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+resource mfaFailuresRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   name: guid('mfaFailures', logAnalyticsName)
   scope: workspace
   kind: 'Scheduled'
@@ -239,7 +239,7 @@ SigninLogs
 }
 
 // Rule 5: Webapp Suspicious Activity (Failed Auth Pattern)
-resource webappSuspiciousRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+resource webappSuspiciousRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   name: guid('webappSuspicious', logAnalyticsName)
   scope: workspace
   kind: 'Scheduled'
@@ -284,7 +284,7 @@ AppRequests
 // Data Collection Rule — SecurityEvent ingestion from VM via AMA
 // ============================================================================
 
-resource dataCollectionRule 'Microsoft.Insights/dataCollectionRules@2023-03-11' = {
+resource dataCollectionRule 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
   name: dcrName
   location: location
   tags: tags
