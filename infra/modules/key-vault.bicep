@@ -1,6 +1,6 @@
 // ============================================================================
 // Key Vault Module — Secure storage for VM admin password
-// RBAC authorization enabled; deployer role assigned in main.bicep.
+// RBAC authorization enabled; operators need a separately assigned data role.
 // ============================================================================
 
 @description('Key Vault name (max 24 chars)')

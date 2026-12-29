@@ -1,7 +1,7 @@
 // ============================================================================
 // Networking Module — VNet + Subnet + NSG + Public IP
 // Network infrastructure for the vulnerable VM demo workload.
-// NSG allows inbound RDP (3389) from any source — intentional demo risk.
+// RDP is limited to the configured demo operator source address.
 // ============================================================================
 
 @description('Virtual network name')
@@ -25,6 +25,9 @@ param tags object
 @description('Log Analytics workspace resource ID for diagnostic settings')
 param logAnalyticsWorkspaceId string
 
+@description('Trusted source IPv4 address or CIDR for RDP.')
+param rdpSourceAddress string
+
 // ============================================================================
 // Network Security Group (AVM) — Intentionally allows RDP for demo signals
 // ============================================================================
@@ -45,7 +48,7 @@ module nsg 'br/public:avm/res/network/network-security-group:0.5.0' = {
           protocol: 'Tcp'
           sourcePortRange: '*'
           destinationPortRange: '3389'
-          sourceAddressPrefix: '*'
+          sourceAddressPrefix: rdpSourceAddress
           destinationAddressPrefix: '*'
         }
       }

@@ -1,10 +1,11 @@
 using SentinelThreatDetection.Web.Middleware;
 using SentinelThreatDetection.Web.Services;
+using Azure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Application Insights — reads APPLICATIONINSIGHTS_CONNECTION_STRING from environment
-builder.Services.AddApplicationInsightsTelemetry();
+builder.Services.AddApplicationInsightsTelemetry(options => options.Credential = new DefaultAzureCredential());
 
 builder.Services.AddSingleton<SecurityTelemetryService>();
 

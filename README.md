@@ -4,7 +4,7 @@
 
 ## Overview
 
-A Microsoft Sentinel SIEM demo environment with two distinct signal sources: a deliberately vulnerable Windows VM generating infrastructure-level security events (RDP brute-force, suspicious processes), and a .NET 10 Finance web application generating application-level security telemetry (failed authentication, rate limiting, suspicious request patterns). Both streams converge in a unified Sentinel workspace for SOC analyst training and hands-on threat detection workflows.
+A Microsoft Sentinel SIEM demo environment with a Windows VM generating security events and a .NET 10 Finance web application generating application-level security telemetry. Both streams flow to a shared Sentinel workspace.
 
 ## Architecture
 
@@ -13,9 +13,9 @@ A Microsoft Sentinel SIEM demo environment with two distinct signal sources: a d
 | Log Analytics Workspace | Pay-as-you-go | Sentinel backbone and telemetry hub |
 | Microsoft Sentinel | Pay-as-you-go | SIEM — analytics rules, incidents, hunting queries |
 | Virtual Machine | Standard_B2s (Windows) | Deliberately vulnerable VM for security signal generation |
-| Virtual Network + NSG | — | Network isolation with open RDP for demo signals |
+| Virtual Network + NSG | — | RDP restricted to the configured demo operator source |
 | Public IP | Standard, Static | VM internet exposure for brute-force detection |
-| Key Vault | Standard | VM admin password and webapp secrets |
+| Key Vault | Standard | VM admin password |
 | App Service Plan | B1 (Basic, Linux) | Compute host for Finance webapp |
 | App Service | B1 (.NET 10, Linux) | Finance webapp generating security telemetry |
 | Application Insights | Workspace-based | Webapp APM telemetry flowing to Sentinel |
@@ -28,26 +28,33 @@ A Microsoft Sentinel SIEM demo environment with two distinct signal sources: a d
 
 - [Azure Developer CLI (`azd`)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
 - [Azure CLI (`az`)](https://learn.microsoft.com/cli/azure/install-azure-cli)
-- An Azure subscription with Contributor access
+- An Azure subscription with permission to deploy resources and assign roles
+- .NET 10 SDK and the public IPv4 address or narrow CIDR of the authorized RDP client
 
 ## Deploy
 
 ```bash
 mkdir sentinel-threat-detection && cd sentinel-threat-detection
 azd init -t <your-repo-url>
+azd env set RDP_SOURCE_ADDRESS <your-public-ip-or-cidr>
+azd env set VM_ADMIN_PASSWORD <strong-password>
 azd up
 ```
 
+Use a narrow, trusted RDP source, never `*` or `0.0.0.0/0`; the VM has a public IP. Treat the web app as an unauthenticated demo, not a production finance service. The rate-limiting middleware logs activity but does not block requests. Key Vault purge protection cannot be disabled after creation; teardown does not immediately purge the vault.
+
+The Entra sign-in and Microsoft 365 data connectors require separate tenant-admin setup. Sign-in rules are disabled by default; after connecting sign-in logs, set `ENABLE_SIGN_IN_RULES` to `true` and run `azd provision`. They are heuristics, not definitive MFA-failure or impossible-travel detections. Application Insights masks client IP addresses by default, so the HTTP 4xx rule aggregates by application role instead of claiming per-IP attribution.
+
 ## What Gets Deployed
 
-- **Microsoft Sentinel** — SIEM workspace with 5+ analytics rules and hunting queries
+- **Microsoft Sentinel** — SIEM workspace with five scheduled analytics rules
 - **Log Analytics Workspace** — Centralized telemetry from all signal sources
-- **Windows VM** — Standard_B2s with intentional security weaknesses (open RDP port 3389)
-- **VNet + NSG** — Network isolation with deliberate inbound RDP rule for threat signal generation
+- **Windows VM** — Standard_B2s with RDP restricted to the configured source
+- **VNet + NSG** — A restricted inbound RDP rule for demo signal generation
 - **Key Vault** — Secrets management for VM credentials
 - **App Service** — .NET 10 Finance webapp (Customers, Accounts, Transactions) generating security telemetry
 - **Application Insights** — Webapp telemetry flowing into Sentinel via Log Analytics
-- **Data Connectors** — Entra ID (sign-in/audit logs) and Microsoft 365 (Office 365 activity)
+- **Data Connectors** — Entra ID and Microsoft 365 connections must be configured separately
 
 ## Teardown
 

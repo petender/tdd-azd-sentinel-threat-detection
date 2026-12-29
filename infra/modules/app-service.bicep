@@ -88,6 +88,21 @@ module webApp 'br/public:avm/res/web/site:0.12.0' = {
   }
 }
 
+// App Service managed identity receives only Application Insights telemetry ingestion rights.
+resource appInsightsExisting 'Microsoft.Insights/components@2020-02-02' existing = {
+  name: appInsightsName
+}
+
+resource monitoringMetricsPublisher 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(appInsightsExisting.id, appName, '3913510d-42f4-4e42-8a64-420c390055eb')
+  scope: appInsightsExisting
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')
+    principalId: webApp.outputs.systemAssignedMIPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 // ============================================================================
 // Outputs
 // ============================================================================

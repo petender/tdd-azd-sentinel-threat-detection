@@ -26,10 +26,15 @@ param projectName string = 'sentinel-threat-detection'
 @description('Owner tag value')
 param owner string = 'demo-deployer'
 
-@description('Principal ID of the deploying user. Azure Developer CLI populates this automatically.')
-param principalId string
+@minLength(1)
+@description('Trusted source IPv4 address or CIDR allowed to reach the demo VM over RDP.')
+param rdpSourceAddress string
+
+@description('Enable sign-in analytics after the Entra sign-in logs connector is configured.')
+param enableSignInRules bool = false
 
 @secure()
+@minLength(12)
 @description('VM admin password. Set via: azd env set VM_ADMIN_PASSWORD <value>')
 param vmAdminPassword string
 
@@ -64,10 +69,6 @@ var appName = 'app-sentinel-threat-det-${environment}'
 var appInsightsName = 'appi-sentinel-threat-det-${environment}'
 var dcrName = 'dcr-security-events-${environment}'
 
-// RBAC role definition IDs
-var keyVaultAdminRoleId = '00482a5a-887f-4fb3-b363-3b7fe8e74483'
-var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
-
 // ============================================================================
 // Module Deployments — Phase 1: Foundation (Sentinel + Networking)
 // ============================================================================
@@ -79,6 +80,7 @@ module sentinel 'modules/sentinel.bicep' = {
     location: location
     tags: tags
     dcrName: dcrName
+    enableSignInRules: enableSignInRules
   }
 }
 
@@ -92,6 +94,7 @@ module networking 'modules/networking.bicep' = {
     location: location
     tags: tags
     logAnalyticsWorkspaceId: sentinel.outputs.workspaceResourceId
+    rdpSourceAddress: rdpSourceAddress
   }
 }
 
@@ -156,54 +159,6 @@ module monitoring 'modules/monitoring.bicep' = {
 // ============================================================================
 // RBAC Role Assignments
 // ============================================================================
-
-// Reference Key Vault for role assignment scoping
-resource kvRef 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
-  name: kvName
-  dependsOn: [keyVault]
-}
-
-// Deployer → Key Vault Administrator
-resource deployerKvRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
-  name: guid(kvRef.id, principalId, keyVaultAdminRoleId)
-  scope: kvRef
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      keyVaultAdminRoleId
-    )
-    principalId: principalId
-    principalType: 'User'
-  }
-}
-
-// VM Managed Identity → Key Vault Secrets User
-resource vmKvRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(kvRef.id, vmName, keyVaultSecretsUserRoleId)
-  scope: kvRef
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      keyVaultSecretsUserRoleId
-    )
-    principalId: virtualMachine.outputs.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
-
-// App Service Managed Identity → Key Vault Secrets User
-resource appKvRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(kvRef.id, appName, keyVaultSecretsUserRoleId)
-  scope: kvRef
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      keyVaultSecretsUserRoleId
-    )
-    principalId: appService.outputs.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
 
 // ============================================================================
 // Outputs

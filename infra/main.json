@@ -1,12 +1,11 @@
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-  "languageVersion": "2.0",
   "contentVersion": "1.0.0.0",
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.41.2.15936",
-      "templateHash": "15054590093797820999"
+      "version": "0.50.24.23643",
+      "templateHash": "5328383176148666531"
     }
   },
   "parameters": {
@@ -39,14 +38,23 @@
         "description": "Owner tag value"
       }
     },
-    "principalId": {
+    "rdpSourceAddress": {
       "type": "string",
+      "minLength": 1,
       "metadata": {
-        "description": "Principal ID of the deploying user. Azure Developer CLI populates this automatically."
+        "description": "Trusted source IPv4 address or CIDR allowed to reach the demo VM over RDP."
+      }
+    },
+    "enableSignInRules": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Enable sign-in analytics after the Entra sign-in logs connector is configured."
       }
     },
     "vmAdminPassword": {
       "type": "securestring",
+      "minLength": 12,
       "metadata": {
         "description": "VM admin password. Set via: azd env set VM_ADMIN_PASSWORD <value>"
       }
@@ -79,66 +87,10 @@
     "aspName": "[format('asp-sentinel-threat-det-{0}', parameters('environment'))]",
     "appName": "[format('app-sentinel-threat-det-{0}', parameters('environment'))]",
     "appInsightsName": "[format('appi-sentinel-threat-det-{0}', parameters('environment'))]",
-    "dcrName": "[format('dcr-security-events-{0}', parameters('environment'))]",
-    "keyVaultAdminRoleId": "00482a5a-887f-4fb3-b363-3b7fe8e74483",
-    "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6"
+    "dcrName": "[format('dcr-security-events-{0}', parameters('environment'))]"
   },
-  "resources": {
-    "kvRef": {
-      "existing": true,
-      "type": "Microsoft.KeyVault/vaults",
-      "apiVersion": "2023-07-01",
-      "name": "[variables('kvName')]",
-      "dependsOn": [
-        "keyVault"
-      ]
-    },
-    "deployerKvRole": {
-      "condition": "[not(empty(parameters('principalId')))]",
-      "type": "Microsoft.Authorization/roleAssignments",
-      "apiVersion": "2022-04-01",
-      "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('kvName'))]",
-      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('kvName')), parameters('principalId'), variables('keyVaultAdminRoleId'))]",
-      "properties": {
-        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultAdminRoleId'))]",
-        "principalId": "[parameters('principalId')]",
-        "principalType": "User"
-      },
-      "dependsOn": [
-        "keyVault"
-      ]
-    },
-    "vmKvRole": {
-      "type": "Microsoft.Authorization/roleAssignments",
-      "apiVersion": "2022-04-01",
-      "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('kvName'))]",
-      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('kvName')), variables('vmName'), variables('keyVaultSecretsUserRoleId'))]",
-      "properties": {
-        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
-        "principalId": "[reference('virtualMachine').outputs.principalId.value]",
-        "principalType": "ServicePrincipal"
-      },
-      "dependsOn": [
-        "keyVault",
-        "virtualMachine"
-      ]
-    },
-    "appKvRole": {
-      "type": "Microsoft.Authorization/roleAssignments",
-      "apiVersion": "2022-04-01",
-      "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('kvName'))]",
-      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('kvName')), variables('appName'), variables('keyVaultSecretsUserRoleId'))]",
-      "properties": {
-        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
-        "principalId": "[reference('appService').outputs.principalId.value]",
-        "principalType": "ServicePrincipal"
-      },
-      "dependsOn": [
-        "appService",
-        "keyVault"
-      ]
-    },
-    "sentinel": {
+  "resources": [
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "sentinel-deploy",
@@ -159,6 +111,9 @@
           },
           "dcrName": {
             "value": "[variables('dcrName')]"
+          },
+          "enableSignInRules": {
+            "value": "[parameters('enableSignInRules')]"
           }
         },
         "template": {
@@ -167,8 +122,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "8995606671698828238"
+              "version": "0.50.24.23643",
+              "templateHash": "13477343345235026383"
             }
           },
           "parameters": {
@@ -195,6 +150,13 @@
               "metadata": {
                 "description": "Data collection rule name for SecurityEvent ingestion"
               }
+            },
+            "enableSignInRules": {
+              "type": "bool",
+              "defaultValue": false,
+              "metadata": {
+                "description": "Enable rules that depend on the Entra sign-in logs connector."
+              }
             }
           },
           "resources": [
@@ -218,7 +180,7 @@
             },
             {
               "type": "Microsoft.SecurityInsights/onboardingStates",
-              "apiVersion": "2024-03-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "default",
               "properties": {},
@@ -228,7 +190,7 @@
             },
             {
               "type": "Microsoft.SecurityInsights/alertRules",
-              "apiVersion": "2023-11-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "[guid('bruteForceRDP', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
@@ -237,7 +199,7 @@
                 "description": "Detects more than 10 failed RDP logon attempts (Event ID 4625) from a single source IP within 10 minutes. Indicates potential brute-force attack against the vulnerable VM.",
                 "severity": "High",
                 "enabled": true,
-                "query": "SecurityEvent\n| where EventID == 4625\n| summarize FailedAttempts = count() by TargetAccount, IpAddress, Computer\n| where FailedAttempts > 10\n",
+                "query": "SecurityEvent\n| where EventID == 4625 and LogonType == 10\n| summarize FailedAttempts = count(), TargetAccounts = make_set(TargetAccount, 20) by IpAddress, Computer\n| where FailedAttempts > 10\n",
                 "queryFrequency": "PT10M",
                 "queryPeriod": "PT10M",
                 "triggerOperator": "GreaterThan",
@@ -266,7 +228,7 @@
             },
             {
               "type": "Microsoft.SecurityInsights/alertRules",
-              "apiVersion": "2023-11-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "[guid('anomalousSignIn', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
@@ -274,7 +236,7 @@
                 "displayName": "Anomalous Sign-In Location",
                 "description": "Detects user sign-ins from multiple distinct geographic locations within 24 hours, indicating potential credential compromise or account sharing.",
                 "severity": "Medium",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType == \"0\"\n| summarize Locations = dcount(Location), LocationList = make_set(Location) by UserPrincipalName\n| where Locations > 1\n",
                 "queryFrequency": "PT1H",
                 "queryPeriod": "P1D",
@@ -304,15 +266,15 @@
             },
             {
               "type": "Microsoft.SecurityInsights/alertRules",
-              "apiVersion": "2023-11-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "[guid('impossibleTravel', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Impossible Travel Detection",
-                "description": "Detects successful sign-ins from two different geographic locations within less than 60 minutes, suggesting compromised credentials or VPN misuse.",
+                "displayName": "Rapid Sign-In Location Changes",
+                "description": "Detects successive sign-ins from different locations within 60 minutes. This is a heuristic, not a distance-based impossible travel determination; VPNs and mobile networks can cause false positives.",
                 "severity": "High",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType == \"0\"\n| project UserPrincipalName, IPAddress, Location, TimeGenerated\n| sort by UserPrincipalName, TimeGenerated asc\n| serialize\n| extend PrevLocation = prev(Location), PrevTime = prev(TimeGenerated), PrevUser = prev(UserPrincipalName)\n| where UserPrincipalName == PrevUser\n| where Location != PrevLocation\n| extend TimeDiffMinutes = datetime_diff('minute', TimeGenerated, PrevTime)\n| where TimeDiffMinutes > 0 and TimeDiffMinutes < 60\n",
                 "queryFrequency": "PT1H",
                 "queryPeriod": "P1D",
@@ -343,15 +305,15 @@
             },
             {
               "type": "Microsoft.SecurityInsights/alertRules",
-              "apiVersion": "2023-11-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "[guid('mfaFailures', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Multiple MFA Failures",
-                "description": "Detects more than 5 MFA failures for a single user within 30 minutes, indicating potential MFA fatigue attack or compromised first factor.",
+                "displayName": "Multiple Failed Sign-Ins Requiring MFA",
+                "description": "Detects more than 5 failed sign-ins requiring MFA within 30 minutes; the failure is not necessarily caused by the MFA step.",
                 "severity": "Medium",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType != \"0\"\n| where AuthenticationRequirement == \"multiFactorAuthentication\"\n| summarize MfaFailures = count() by UserPrincipalName, IPAddress\n| where MfaFailures > 5\n",
                 "queryFrequency": "PT30M",
                 "queryPeriod": "PT30M",
@@ -381,16 +343,16 @@
             },
             {
               "type": "Microsoft.SecurityInsights/alertRules",
-              "apiVersion": "2023-11-01",
+              "apiVersion": "2025-09-01",
               "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
               "name": "[guid('webappSuspicious', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Webapp Suspicious Activity — Failed Auth Pattern",
-                "description": "Detects more than 10 failed HTTP requests (4xx status codes) from a single client IP to the Finance webapp within 10 minutes, indicating potential API abuse or credential stuffing.",
+                "displayName": "Webapp Suspicious Activity — HTTP 4xx Spike",
+                "description": "Detects more than 10 HTTP 4xx requests for an application role within 10 minutes. Investigate request details; 4xx responses are not necessarily authentication failures.",
                 "severity": "Medium",
                 "enabled": true,
-                "query": "AppRequests\n| where ResultCode startswith \"4\"\n| summarize FailedRequests = count() by ClientIP, AppRoleName\n| where FailedRequests > 10\n",
+                "query": "AppRequests\n| where ResultCode startswith \"4\"\n| summarize FailedRequests = count() by AppRoleName\n| where FailedRequests > 10\n",
                 "queryFrequency": "PT10M",
                 "queryPeriod": "PT10M",
                 "triggerOperator": "GreaterThan",
@@ -420,7 +382,7 @@
             },
             {
               "type": "Microsoft.Insights/dataCollectionRules",
-              "apiVersion": "2023-03-11",
+              "apiVersion": "2024-03-11",
               "name": "[parameters('dcrName')]",
               "location": "[parameters('location')]",
               "tags": "[parameters('tags')]",
@@ -3512,7 +3474,7 @@
         }
       }
     },
-    "networking": {
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "networking-deploy",
@@ -3541,7 +3503,10 @@
             "value": "[variables('tags')]"
           },
           "logAnalyticsWorkspaceId": {
-            "value": "[reference('sentinel').outputs.workspaceResourceId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceResourceId.value]"
+          },
+          "rdpSourceAddress": {
+            "value": "[parameters('rdpSourceAddress')]"
           }
         },
         "template": {
@@ -3550,8 +3515,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "14275420326095103868"
+              "version": "0.50.24.23643",
+              "templateHash": "15714178461799829922"
             }
           },
           "parameters": {
@@ -3596,6 +3561,12 @@
               "type": "string",
               "metadata": {
                 "description": "Log Analytics workspace resource ID for diagnostic settings"
+              }
+            },
+            "rdpSourceAddress": {
+              "type": "string",
+              "metadata": {
+                "description": "Trusted source IPv4 address or CIDR for RDP."
               }
             }
           },
@@ -3644,7 +3615,7 @@
                           "protocol": "Tcp",
                           "sourcePortRange": "*",
                           "destinationPortRange": "3389",
-                          "sourceAddressPrefix": "*",
+                          "sourceAddressPrefix": "[parameters('rdpSourceAddress')]",
                           "destinationAddressPrefix": "*"
                         }
                       }
@@ -5897,10 +5868,10 @@
         }
       },
       "dependsOn": [
-        "sentinel"
+        "[resourceId('Microsoft.Resources/deployments', 'sentinel-deploy')]"
       ]
     },
-    "keyVault": {
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "key-vault-deploy",
@@ -5920,7 +5891,7 @@
             "value": "[variables('tags')]"
           },
           "logAnalyticsWorkspaceId": {
-            "value": "[reference('sentinel').outputs.workspaceResourceId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceResourceId.value]"
           },
           "vmAdminPassword": {
             "value": "[parameters('vmAdminPassword')]"
@@ -5932,8 +5903,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "15105706909432841233"
+              "version": "0.50.24.23643",
+              "templateHash": "1978783002690168538"
             }
           },
           "parameters": {
@@ -9210,10 +9181,10 @@
         }
       },
       "dependsOn": [
-        "sentinel"
+        "[resourceId('Microsoft.Resources/deployments', 'sentinel-deploy')]"
       ]
     },
-    "virtualMachine": {
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "virtual-machine-deploy",
@@ -9236,10 +9207,10 @@
             "value": "[variables('tags')]"
           },
           "subnetId": {
-            "value": "[reference('networking').outputs.subnetId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'networking-deploy'), '2025-04-01').outputs.subnetId.value]"
           },
           "pipResourceId": {
-            "value": "[reference('networking').outputs.pipResourceId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'networking-deploy'), '2025-04-01').outputs.pipResourceId.value]"
           },
           "adminPassword": {
             "value": "[parameters('vmAdminPassword')]"
@@ -9248,7 +9219,7 @@
             "value": "[parameters('vmAdminUsername')]"
           },
           "dcrId": {
-            "value": "[reference('sentinel').outputs.dcrId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.dcrId.value]"
           }
         },
         "template": {
@@ -9257,8 +9228,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "7414249437459634455"
+              "version": "0.50.24.23643",
+              "templateHash": "14787806281102078551"
             }
           },
           "parameters": {
@@ -9364,7 +9335,7 @@
                   "imageReference": {
                     "publisher": "MicrosoftWindowsServer",
                     "offer": "WindowsServer",
-                    "sku": "2022-datacenter-azure-edition",
+                    "sku": "2025-datacenter-azure-edition",
                     "version": "latest"
                   },
                   "osDisk": {
@@ -9449,11 +9420,11 @@
         }
       },
       "dependsOn": [
-        "networking",
-        "sentinel"
+        "[resourceId('Microsoft.Resources/deployments', 'networking-deploy')]",
+        "[resourceId('Microsoft.Resources/deployments', 'sentinel-deploy')]"
       ]
     },
-    "appService": {
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "app-service-deploy",
@@ -9479,7 +9450,7 @@
             "value": "[variables('tags')]"
           },
           "logAnalyticsWorkspaceId": {
-            "value": "[reference('sentinel').outputs.workspaceResourceId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceResourceId.value]"
           }
         },
         "template": {
@@ -9488,8 +9459,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "12489055238179589399"
+              "version": "0.50.24.23643",
+              "templateHash": "15912773062933250157"
             }
           },
           "parameters": {
@@ -9531,6 +9502,20 @@
             }
           },
           "resources": [
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Insights/components', parameters('appInsightsName'))]",
+              "name": "[guid(resourceId('Microsoft.Insights/components', parameters('appInsightsName')), parameters('appName'), '3913510d-42f4-4e42-8a64-420c390055eb')]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')]",
+                "principalId": "[reference(resourceId('Microsoft.Resources/deployments', format('{0}-deploy', parameters('appName'))), '2025-04-01').outputs.systemAssignedMIPrincipalId.value]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Resources/deployments', format('{0}-deploy', parameters('appName')))]"
+              ]
+            },
             {
               "type": "Microsoft.Resources/deployments",
               "apiVersion": "2025-04-01",
@@ -16037,10 +16022,10 @@
         }
       },
       "dependsOn": [
-        "sentinel"
+        "[resourceId('Microsoft.Resources/deployments', 'sentinel-deploy')]"
       ]
     },
-    "monitoring": {
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "monitoring-deploy",
@@ -16051,10 +16036,10 @@
         "mode": "Incremental",
         "parameters": {
           "pipName": {
-            "value": "[reference('networking').outputs.pipName.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'networking-deploy'), '2025-04-01').outputs.pipName.value]"
           },
           "logAnalyticsWorkspaceId": {
-            "value": "[reference('sentinel').outputs.workspaceResourceId.value]"
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceResourceId.value]"
           }
         },
         "template": {
@@ -16063,8 +16048,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "15758014928182975709"
+              "version": "0.50.24.23643",
+              "templateHash": "12678512403479607351"
             }
           },
           "parameters": {
@@ -16107,60 +16092,60 @@
         }
       },
       "dependsOn": [
-        "networking",
-        "sentinel"
+        "[resourceId('Microsoft.Resources/deployments', 'networking-deploy')]",
+        "[resourceId('Microsoft.Resources/deployments', 'sentinel-deploy')]"
       ]
     }
-  },
+  ],
   "outputs": {
     "logAnalyticsName": {
       "type": "string",
       "metadata": {
         "description": "Log Analytics workspace name"
       },
-      "value": "[reference('sentinel').outputs.workspaceName.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceName.value]"
     },
     "keyVaultName": {
       "type": "string",
       "metadata": {
         "description": "Key Vault name"
       },
-      "value": "[reference('keyVault').outputs.resourceName.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.resourceName.value]"
     },
     "keyVaultUri": {
       "type": "string",
       "metadata": {
         "description": "Key Vault URI"
       },
-      "value": "[reference('keyVault').outputs.uri.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.uri.value]"
     },
     "vmName": {
       "type": "string",
       "metadata": {
         "description": "VM name"
       },
-      "value": "[reference('virtualMachine').outputs.resourceName.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'virtual-machine-deploy'), '2025-04-01').outputs.resourceName.value]"
     },
     "appServiceName": {
       "type": "string",
       "metadata": {
         "description": "App Service name"
       },
-      "value": "[reference('appService').outputs.resourceName.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.resourceName.value]"
     },
     "appServiceHostname": {
       "type": "string",
       "metadata": {
         "description": "App Service hostname"
       },
-      "value": "[reference('appService').outputs.defaultHostname.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.defaultHostname.value]"
     },
     "appInsightsName": {
       "type": "string",
       "metadata": {
         "description": "Application Insights name"
       },
-      "value": "[reference('appService').outputs.appInsightsName.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.appInsightsName.value]"
     }
   }
 }
