@@ -26,7 +26,15 @@ param projectName string = 'sentinel-threat-detection'
 @description('Owner tag value')
 param owner string = 'demo-deployer'
 
+@minLength(1)
+@description('Trusted source IPv4 address or CIDR allowed to reach the demo VM over RDP.')
+param rdpSourceAddress string
+
+@description('Enable sign-in analytics after the Entra sign-in logs connector is configured.')
+param enableSignInRules bool = false
+
 @secure()
+@minLength(12)
 @description('VM admin password. Set via: azd env set VM_ADMIN_PASSWORD <value>')
 param vmAdminPassword string
 
@@ -72,6 +80,7 @@ module sentinel 'modules/sentinel.bicep' = {
     location: location
     tags: tags
     dcrName: dcrName
+    enableSignInRules: enableSignInRules
   }
 }
 
@@ -85,6 +94,7 @@ module networking 'modules/networking.bicep' = {
     location: location
     tags: tags
     logAnalyticsWorkspaceId: sentinel.outputs.workspaceResourceId
+    rdpSourceAddress: rdpSourceAddress
   }
 }
 

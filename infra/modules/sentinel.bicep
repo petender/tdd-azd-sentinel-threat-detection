@@ -15,6 +15,9 @@ param tags object
 @description('Data collection rule name for SecurityEvent ingestion')
 param dcrName string
 
+@description('Enable rules that depend on the Entra sign-in logs connector.')
+param enableSignInRules bool = false
+
 // ============================================================================
 // Log Analytics Workspace (AVM)
 // ============================================================================
@@ -79,8 +82,8 @@ resource bruteForceRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
     enabled: true
     query: '''
 SecurityEvent
-| where EventID == 4625
-| summarize FailedAttempts = count() by TargetAccount, IpAddress, Computer
+| where EventID == 4625 and LogonType == 10
+| summarize FailedAttempts = count(), TargetAccounts = make_set(TargetAccount, 20) by IpAddress, Computer
 | where FailedAttempts > 10
 '''
     queryFrequency: 'PT10M'
@@ -117,7 +120,7 @@ resource anomalousSignInRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' 
     displayName: 'Anomalous Sign-In Location'
     description: 'Detects user sign-ins from multiple distinct geographic locations within 24 hours, indicating potential credential compromise or account sharing.'
     severity: 'Medium'
-    enabled: true
+    enabled: enableSignInRules
     query: '''
 SigninLogs
 | where ResultType == "0"
@@ -155,10 +158,10 @@ resource impossibleTravelRule 'Microsoft.SecurityInsights/alertRules@2025-09-01'
   kind: 'Scheduled'
   dependsOn: [sentinelOnboarding]
   properties: {
-    displayName: 'Impossible Travel Detection'
-    description: 'Detects successful sign-ins from two different geographic locations within less than 60 minutes, suggesting compromised credentials or VPN misuse.'
+    displayName: 'Rapid Sign-In Location Changes'
+    description: 'Detects successive sign-ins from different locations within 60 minutes. This is a heuristic, not a distance-based impossible travel determination; VPNs and mobile networks can cause false positives.'
     severity: 'High'
-    enabled: true
+    enabled: enableSignInRules
     query: '''
 SigninLogs
 | where ResultType == "0"
@@ -203,10 +206,10 @@ resource mfaFailuresRule 'Microsoft.SecurityInsights/alertRules@2025-09-01' = {
   kind: 'Scheduled'
   dependsOn: [sentinelOnboarding]
   properties: {
-    displayName: 'Multiple MFA Failures'
-    description: 'Detects more than 5 MFA failures for a single user within 30 minutes, indicating potential MFA fatigue attack or compromised first factor.'
+    displayName: 'Multiple Failed Sign-Ins Requiring MFA'
+    description: 'Detects more than 5 failed sign-ins requiring MFA within 30 minutes; the failure is not necessarily caused by the MFA step.'
     severity: 'Medium'
-    enabled: true
+    enabled: enableSignInRules
     query: '''
 SigninLogs
 | where ResultType != "0"
@@ -245,14 +248,14 @@ resource webappSuspiciousRule 'Microsoft.SecurityInsights/alertRules@2025-09-01'
   kind: 'Scheduled'
   dependsOn: [sentinelOnboarding]
   properties: {
-    displayName: 'Webapp Suspicious Activity — Failed Auth Pattern'
-    description: 'Detects more than 10 failed HTTP requests (4xx status codes) from a single client IP to the Finance webapp within 10 minutes, indicating potential API abuse or credential stuffing.'
+    displayName: 'Webapp Suspicious Activity — HTTP 4xx Spike'
+    description: 'Detects more than 10 HTTP 4xx requests for an application role within 10 minutes. Investigate request details; 4xx responses are not necessarily authentication failures.'
     severity: 'Medium'
     enabled: true
     query: '''
 AppRequests
 | where ResultCode startswith "4"
-| summarize FailedRequests = count() by ClientIP, AppRoleName
+| summarize FailedRequests = count() by AppRoleName
 | where FailedRequests > 10
 '''
     queryFrequency: 'PT10M'

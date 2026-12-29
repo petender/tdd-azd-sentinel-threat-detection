@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "16376499495571869057"
+      "templateHash": "5328383176148666531"
     }
   },
   "parameters": {
@@ -38,8 +38,23 @@
         "description": "Owner tag value"
       }
     },
+    "rdpSourceAddress": {
+      "type": "string",
+      "minLength": 1,
+      "metadata": {
+        "description": "Trusted source IPv4 address or CIDR allowed to reach the demo VM over RDP."
+      }
+    },
+    "enableSignInRules": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Enable sign-in analytics after the Entra sign-in logs connector is configured."
+      }
+    },
     "vmAdminPassword": {
       "type": "securestring",
+      "minLength": 12,
       "metadata": {
         "description": "VM admin password. Set via: azd env set VM_ADMIN_PASSWORD <value>"
       }
@@ -96,6 +111,9 @@
           },
           "dcrName": {
             "value": "[variables('dcrName')]"
+          },
+          "enableSignInRules": {
+            "value": "[parameters('enableSignInRules')]"
           }
         },
         "template": {
@@ -105,7 +123,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.50.24.23643",
-              "templateHash": "14506118771459584077"
+              "templateHash": "13477343345235026383"
             }
           },
           "parameters": {
@@ -131,6 +149,13 @@
               "type": "string",
               "metadata": {
                 "description": "Data collection rule name for SecurityEvent ingestion"
+              }
+            },
+            "enableSignInRules": {
+              "type": "bool",
+              "defaultValue": false,
+              "metadata": {
+                "description": "Enable rules that depend on the Entra sign-in logs connector."
               }
             }
           },
@@ -174,7 +199,7 @@
                 "description": "Detects more than 10 failed RDP logon attempts (Event ID 4625) from a single source IP within 10 minutes. Indicates potential brute-force attack against the vulnerable VM.",
                 "severity": "High",
                 "enabled": true,
-                "query": "SecurityEvent\n| where EventID == 4625\n| summarize FailedAttempts = count() by TargetAccount, IpAddress, Computer\n| where FailedAttempts > 10\n",
+                "query": "SecurityEvent\n| where EventID == 4625 and LogonType == 10\n| summarize FailedAttempts = count(), TargetAccounts = make_set(TargetAccount, 20) by IpAddress, Computer\n| where FailedAttempts > 10\n",
                 "queryFrequency": "PT10M",
                 "queryPeriod": "PT10M",
                 "triggerOperator": "GreaterThan",
@@ -211,7 +236,7 @@
                 "displayName": "Anomalous Sign-In Location",
                 "description": "Detects user sign-ins from multiple distinct geographic locations within 24 hours, indicating potential credential compromise or account sharing.",
                 "severity": "Medium",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType == \"0\"\n| summarize Locations = dcount(Location), LocationList = make_set(Location) by UserPrincipalName\n| where Locations > 1\n",
                 "queryFrequency": "PT1H",
                 "queryPeriod": "P1D",
@@ -246,10 +271,10 @@
               "name": "[guid('impossibleTravel', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Impossible Travel Detection",
-                "description": "Detects successful sign-ins from two different geographic locations within less than 60 minutes, suggesting compromised credentials or VPN misuse.",
+                "displayName": "Rapid Sign-In Location Changes",
+                "description": "Detects successive sign-ins from different locations within 60 minutes. This is a heuristic, not a distance-based impossible travel determination; VPNs and mobile networks can cause false positives.",
                 "severity": "High",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType == \"0\"\n| project UserPrincipalName, IPAddress, Location, TimeGenerated\n| sort by UserPrincipalName, TimeGenerated asc\n| serialize\n| extend PrevLocation = prev(Location), PrevTime = prev(TimeGenerated), PrevUser = prev(UserPrincipalName)\n| where UserPrincipalName == PrevUser\n| where Location != PrevLocation\n| extend TimeDiffMinutes = datetime_diff('minute', TimeGenerated, PrevTime)\n| where TimeDiffMinutes > 0 and TimeDiffMinutes < 60\n",
                 "queryFrequency": "PT1H",
                 "queryPeriod": "P1D",
@@ -285,10 +310,10 @@
               "name": "[guid('mfaFailures', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Multiple MFA Failures",
-                "description": "Detects more than 5 MFA failures for a single user within 30 minutes, indicating potential MFA fatigue attack or compromised first factor.",
+                "displayName": "Multiple Failed Sign-Ins Requiring MFA",
+                "description": "Detects more than 5 failed sign-ins requiring MFA within 30 minutes; the failure is not necessarily caused by the MFA step.",
                 "severity": "Medium",
-                "enabled": true,
+                "enabled": "[parameters('enableSignInRules')]",
                 "query": "SigninLogs\n| where ResultType != \"0\"\n| where AuthenticationRequirement == \"multiFactorAuthentication\"\n| summarize MfaFailures = count() by UserPrincipalName, IPAddress\n| where MfaFailures > 5\n",
                 "queryFrequency": "PT30M",
                 "queryPeriod": "PT30M",
@@ -323,11 +348,11 @@
               "name": "[guid('webappSuspicious', parameters('logAnalyticsName'))]",
               "kind": "Scheduled",
               "properties": {
-                "displayName": "Webapp Suspicious Activity — Failed Auth Pattern",
-                "description": "Detects more than 10 failed HTTP requests (4xx status codes) from a single client IP to the Finance webapp within 10 minutes, indicating potential API abuse or credential stuffing.",
+                "displayName": "Webapp Suspicious Activity — HTTP 4xx Spike",
+                "description": "Detects more than 10 HTTP 4xx requests for an application role within 10 minutes. Investigate request details; 4xx responses are not necessarily authentication failures.",
                 "severity": "Medium",
                 "enabled": true,
-                "query": "AppRequests\n| where ResultCode startswith \"4\"\n| summarize FailedRequests = count() by ClientIP, AppRoleName\n| where FailedRequests > 10\n",
+                "query": "AppRequests\n| where ResultCode startswith \"4\"\n| summarize FailedRequests = count() by AppRoleName\n| where FailedRequests > 10\n",
                 "queryFrequency": "PT10M",
                 "queryPeriod": "PT10M",
                 "triggerOperator": "GreaterThan",
@@ -3479,6 +3504,9 @@
           },
           "logAnalyticsWorkspaceId": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sentinel-deploy'), '2025-04-01').outputs.workspaceResourceId.value]"
+          },
+          "rdpSourceAddress": {
+            "value": "[parameters('rdpSourceAddress')]"
           }
         },
         "template": {
@@ -3488,7 +3516,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.50.24.23643",
-              "templateHash": "4444232274786596043"
+              "templateHash": "15714178461799829922"
             }
           },
           "parameters": {
@@ -3533,6 +3561,12 @@
               "type": "string",
               "metadata": {
                 "description": "Log Analytics workspace resource ID for diagnostic settings"
+              }
+            },
+            "rdpSourceAddress": {
+              "type": "string",
+              "metadata": {
+                "description": "Trusted source IPv4 address or CIDR for RDP."
               }
             }
           },
@@ -3581,7 +3615,7 @@
                           "protocol": "Tcp",
                           "sourcePortRange": "*",
                           "destinationPortRange": "3389",
-                          "sourceAddressPrefix": "*",
+                          "sourceAddressPrefix": "[parameters('rdpSourceAddress')]",
                           "destinationAddressPrefix": "*"
                         }
                       }
@@ -9426,7 +9460,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.50.24.23643",
-              "templateHash": "17621767184968239780"
+              "templateHash": "15912773062933250157"
             }
           },
           "parameters": {
@@ -10705,8 +10739,7 @@
                   },
                   "appSettingsKeyValuePairs": {
                     "value": {
-                      "APPLICATIONINSIGHTS_CONNECTION_STRING": "[reference(resourceId('Microsoft.Resources/deployments', format('{0}-deploy', parameters('appInsightsName'))), '2025-04-01').outputs.connectionString.value]",
-                      "APPLICATIONINSIGHTS_AUTHENTICATION_STRING": "Authorization=AAD"
+                      "APPLICATIONINSIGHTS_CONNECTION_STRING": "[reference(resourceId('Microsoft.Resources/deployments', format('{0}-deploy', parameters('appInsightsName'))), '2025-04-01').outputs.connectionString.value]"
                     }
                   },
                   "diagnosticSettings": {

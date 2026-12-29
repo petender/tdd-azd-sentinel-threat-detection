@@ -79,7 +79,6 @@ module webApp 'br/public:avm/res/web/site:0.12.0' = {
     }
     appSettingsKeyValuePairs: {
       APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.outputs.connectionString
-      APPLICATIONINSIGHTS_AUTHENTICATION_STRING: 'Authorization=AAD'
     }
     diagnosticSettings: [
       {

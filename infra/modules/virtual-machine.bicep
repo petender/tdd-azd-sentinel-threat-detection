@@ -1,7 +1,7 @@
 // ============================================================================
 // Virtual Machine Module — Windows VM + NIC + Azure Monitor Agent Extension
-// Deliberately vulnerable Windows Server 2022 VM for Sentinel signal generation.
-// System-assigned managed identity enables Key Vault access and AMA telemetry.
+// Windows Server 2025 VM for Sentinel signal generation.
+// System-assigned managed identity supports AMA telemetry.
 // ============================================================================
 
 @description('Virtual machine name (max 15 chars)')
@@ -60,7 +60,7 @@ resource nic 'Microsoft.Network/networkInterfaces@2024-01-01' = {
 
 // ============================================================================
 // Windows Virtual Machine (raw Bicep — no AVM module used)
-// Standard_B2s with Windows Server 2022 Datacenter Azure Edition
+// Standard_B2s with Windows Server 2025 Datacenter Azure Edition
 // ============================================================================
 
 resource vm 'Microsoft.Compute/virtualMachines@2024-03-01' = {

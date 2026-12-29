@@ -22,7 +22,7 @@ signal quality, KQL pivots, and incident triage workflow in Microsoft Sentinel.
 
 ## Pre-Demo Checklist
 
-Run these checks before presenting. Mark results in the `Status` column.
+Run these checks before presenting. The status labels below are illustrative and are not validation of your deployment.
 
 | Check                          | Command                                                                                                                       | Expected                                                            | Status                        |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------- |
@@ -75,7 +75,7 @@ The deployment is optimized for demo realism, not production hardening.
 ### Step 2 - Walk Sentinel posture and analytics coverage (Duration: 6 min)
 
 - What to show: Sentinel Overview and Analytics rules list.
-- What to say: "Sentinel is enabled with six analytics rules, including RDP brute-force and
+- What to say: "Sentinel has five analytics rules, including RDP brute-force and
   webapp suspicious-activity detections."
 - Expected result: Active connectors visible and analytics coverage shown.
 - If it fails: refresh Sentinel blade and run:
@@ -90,7 +90,7 @@ The deployment is optimized for demo realism, not production hardening.
 ### Step 3 - Demonstrate vulnerable VM as host telemetry source (Duration: 5 min)
 
 - What to show: `vm-vuln-hmn5vu7` overview and NSG posture explanation.
-- What to say: "Open RDP is deliberate for demo signal generation. In production this would be
+- What to say: "RDP is limited to the configured demo source. In production this should be
   replaced with Bastion/JIT controls."
 - Expected result: VM is running and monitored by Azure Monitor Agent.
 - If it fails: run:
@@ -102,7 +102,7 @@ The deployment is optimized for demo realism, not production hardening.
 ### Step 4 - Demonstrate app-level detection telemetry (Duration: 7 min)
 
 - What to show: Swagger UI and `/api/admin/*` endpoints.
-- What to say: "The API is not vulnerable, but it logs suspicious behaviors
+- What to say: "This unauthenticated demo API logs suspicious behaviors
   (failed auth, rate limit violations, suspicious input) as custom events for Sentinel."
 - Expected result: API responds, telemetry events appear in App Insights/Sentinel queries.
 - If it fails: run:
